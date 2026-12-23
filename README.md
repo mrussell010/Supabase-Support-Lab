@@ -1,33 +1,39 @@
-# Supabase Support Lab
+# Supabase Support Desk
 
-A hands-on learning project focused on technical customer support, PostgreSQL, and the Supabase platform. The lab uses a fictional banking application and synthetic data to practice investigating realistic customer issues.
+Slotline is a fictional scheduling service. Its support team handles login, billing and booking issues for three organizations. This sample uses PostgreSQL to investigate tickets and a Python client to read the queue over HTTP.
 
-**Status:** In development — this repository is a learning project, not a production application.
+### Sample output from a simulated API response
 
-## Learning objectives
+```text
+8 unresolved tickets
+#101  high   open     Charged twice for December
+#102  high   open     Staff cannot sign in after domain change
+#103  normal waiting  Calendar shows wrong time zone
+#105  normal waiting  Password reset email missing
+#106  normal open     Weekend sessions absent from export
+#107  normal open     Cannot invite a new instructor
+#108  low    open     How are extra seats billed?
+#110  high   open     Two bookings for the same slot
 
-- Write and understand basic SQL queries.
-- Model related records with PostgreSQL.
-- Understand HTTP requests, API responses, and common errors.
-- Explore Supabase authentication and row-level security.
-- Reproduce, investigate, document, and communicate support issues.
-- Track incremental work with Git and GitHub.
+```
 
-## Project milestones
+## Investigating ticket 101
 
-- [ ] 1. SQL fundamentals and a synthetic customer database
-- [ ] 2. Related tables, joins, constraints, and transactions
-- [ ] 3. Python and JavaScript refresher; HTTP and API troubleshooting
-- [ ] 4. Supabase authentication, database access, and permissions
-- [ ] 5. Simulated support tickets and documented investigations
-- [ ] 6. Final walkthrough and portfolio review
+Birch Studio reports two December charges. The organization lookup shows a previous invoice request, ticket 104. That case concerned November. Neither ticket proves two payments settled.
 
-Each completed milestone will include practical exercises and notes explaining the reasoning behind the solutions.
+**Customer reply**
 
-## Data and security
+> I’m sorry you’re seeing two charges. Could you confirm whether both appear as posted or one is still pending? Please share the invoice number through this support thread and leave out card details. I’ll use that reference to check the billing records and follow up here.
 
-This project will use fictional customers and transactions only. Real customer records, credentials, secret keys, and proprietary source code must not be committed.
+**Internal handoff**
 
-## Development approach
+Keep 101 open at high priority. Ask billing to compare the invoice with settled payment IDs and any reversals. If two payments settled for one invoice, escalate for refund review. Record the outcome before closing the ticket.
 
-Build and test each milestone incrementally. AI-assisted examples may be used for learning, but queries and troubleshooting conclusions should be reviewed and understood before they are recorded as completed work.
+## Run the demo
+
+1. Use an empty Supabase project with the Data API enabled. Run [setup](sql/setup.sql) once in SQL Editor. Both tables have row-level security. Anonymous read access covers all synthetic rows across organizations for this demo. Never use these policies with real customer data.
+2. Run the statements in [queue queries](sql/queue.sql) individually. Expect eight unresolved tickets, four Birch Studio records and category totals of three billing, three login and four product cases.
+3. Run [resolution simulation](sql/resolve.sql) as one block. It changes waiting ticket 103 to resolved and rolls back so the exercise is repeatable.
+4. Set SUPABASE_URL to the project URL and SUPABASE_PUBLISHABLE_KEY to its publishable key in your local environment. Run `python3 queue_report.py` with Python 3.9 or newer. No packages are required. Keep credentials out of Git.
+
+The report orders cases by ID. The SQL queue sorts by priority. Live Supabase verification is pending.
