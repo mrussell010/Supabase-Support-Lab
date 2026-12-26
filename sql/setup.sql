@@ -11,6 +11,7 @@ create table public.tickets (
  priority text not null check(priority in ('high','normal','low')),
  status text not null check(status in ('open','waiting','resolved'))
 );
+create index tickets_organization_id_idx on public.tickets (organization_id);
 alter table public.organizations enable row level security;
 alter table public.tickets enable row level security;
 revoke all on public.organizations, public.tickets from public, anon, authenticated;
